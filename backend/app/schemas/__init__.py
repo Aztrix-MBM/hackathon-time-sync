@@ -5,6 +5,7 @@ from app.schemas.availability import (
     AvailabilityUpdate,
     OverlapSlot,
 )
+from app.schemas.task import TaskCreate, TaskResponse, TaskStatus, TaskUpdate
 from app.schemas.team import TeamCreate, TeamJoin, TeamMemberResponse, TeamResponse
 
 __all__ = [
@@ -20,4 +21,8 @@ __all__ = [
     "AvailabilityUpdate",
     "AvailabilityResponse",
     "OverlapSlot",
+    "TaskStatus",
+    "TaskCreate",
+    "TaskUpdate",
+    "TaskResponse",
 ]

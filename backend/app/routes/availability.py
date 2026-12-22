@@ -1,6 +1,5 @@
 from collections import defaultdict
 from datetime import date as date_type, time as time_type
-import logging
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
@@ -15,25 +14,9 @@ from app.schemas.availability import (
     OverlapSlot,
 )
 from app.security import get_current_user
-from app.ws.manager import manager
+from app.ws.broadcast import safe_broadcast
 
-logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/teams/{team_id}", tags=["availability"])
-
-
-async def _safe_broadcast_availability(team_id: int):
-    """Broadcast availability updates without failing the HTTP response if WS fails."""
-    try:
-        await manager.broadcast(
-            team_id,
-            {"type": "availability_updated", "team_id": team_id},
-        )
-    except Exception as exc:
-        logger.warning(
-            "Availability broadcast failed for team_id=%s (%s)",
-            team_id,
-            type(exc).__name__,
-        )
 
 
 def _require_team_member(team_id: int, user_id: int, db: Session) -> Team:
@@ -204,7 +187,7 @@ async def create_availability(
     db.commit()
     db.refresh(slot)
 
-    await _safe_broadcast_availability(team_id)
+    await safe_broadcast(team_id, "availability_updated")
     return _serialize_slot(slot)
 
 
@@ -252,7 +235,7 @@ async def update_availability(
     db.commit()
     db.refresh(slot)
 
-    await _safe_broadcast_availability(team_id)
+    await safe_broadcast(team_id, "availability_updated")
     return _serialize_slot(slot)
 
 
@@ -285,7 +268,7 @@ async def delete_availability(
 
     db.delete(slot)
     db.commit()
-    await _safe_broadcast_availability(team_id)
+    await safe_broadcast(team_id, "availability_updated")
 
 
 @router.get("/overlap", response_model=list[OverlapSlot])
