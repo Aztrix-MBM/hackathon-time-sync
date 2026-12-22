@@ -212,3 +212,42 @@ def test_overlap_three_members_cases():
     assert len(day2) == 1
     assert day2[0]["free_member_ids"] == [users[0]["user"]["id"], users[1]["user"]["id"]]
     assert day2[0]["all_free"] is False
+
+
+def test_merge_overlapping_and_adjacent_user_intervals():
+    team, users = _create_team_with_members(2)
+    u1_h, u2_h = _headers(users[0]), _headers(users[1])
+
+    # User1 submits overlapping slots (10:00-12:00 and 11:00-13:00) -> should merge to 10:00-13:00
+    client.post(
+        f"/teams/{team['id']}/availability",
+        json={"date": "2026-12-23", "start_time": "10:00:00", "end_time": "12:00:00"},
+        headers=u1_h,
+    )
+    client.post(
+        f"/teams/{team['id']}/availability",
+        json={"date": "2026-12-23", "start_time": "11:00:00", "end_time": "13:00:00"},
+        headers=u1_h,
+    )
+
+    # User2 submits adjacent slots (10:00-12:00 and 12:00-14:00) -> should merge to 10:00-14:00
+    client.post(
+        f"/teams/{team['id']}/availability",
+        json={"date": "2026-12-23", "start_time": "10:00:00", "end_time": "12:00:00"},
+        headers=u2_h,
+    )
+    client.post(
+        f"/teams/{team['id']}/availability",
+        json={"date": "2026-12-23", "start_time": "12:00:00", "end_time": "14:00:00"},
+        headers=u2_h,
+    )
+
+    res = client.get(f"/teams/{team['id']}/overlap", headers=u1_h)
+    assert res.status_code == 200
+    overlaps = res.json()
+
+    # Expected: 10:00-13:00 both free (all_free=True), 13:00-14:00 only User2 free (all_free=False)
+    assert [(s["start_time"], s["end_time"], len(s["free_member_ids"]), s["all_free"]) for s in overlaps] == [
+        ("10:00:00", "13:00:00", 2, True),
+        ("13:00:00", "14:00:00", 1, False),
+    ]
