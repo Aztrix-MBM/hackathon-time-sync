@@ -87,4 +87,24 @@ export const api = {
     const query = date ? `?date=${encodeURIComponent(date)}` : "";
     return request(`/teams/${teamId}/overlap${query}`);
   },
+  getTasks(teamId) {
+    return request(`/teams/${teamId}/tasks`);
+  },
+  createTask(teamId, payload) {
+    return request(`/teams/${teamId}/tasks`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+  updateTask(teamId, taskId, payload) {
+    return request(`/teams/${teamId}/tasks/${taskId}`, {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    });
+  },
+  deleteTask(teamId, taskId) {
+    return request(`/teams/${teamId}/tasks/${taskId}`, {
+      method: "DELETE",
+    });
+  },
 };

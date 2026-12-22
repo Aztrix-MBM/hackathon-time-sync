@@ -2,7 +2,9 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api } from "../api/api";
 import AvailabilityGrid from "../components/AvailabilityGrid";
+import CountdownTimer from "../components/CountdownTimer";
 import OverlapView from "../components/OverlapView";
+import TaskBoard from "../components/TaskBoard";
 import { useWebSocket } from "../hooks/useWebSocket";
 
 export default function TeamView({ currentUser }) {
@@ -12,10 +14,14 @@ export default function TeamView({ currentUser }) {
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [taskRefreshKey, setTaskRefreshKey] = useState(0);
 
   const handleWsMessage = useCallback((msg) => {
-    if (msg && msg.type === "availability_updated") {
+    if (!msg) return;
+    if (msg.type === "availability_updated") {
       setRefreshKey((k) => k + 1);
+    } else if (msg.type === "task_updated") {
+      setTaskRefreshKey((k) => k + 1);
     }
   }, []);
 
@@ -98,14 +104,23 @@ export default function TeamView({ currentUser }) {
               Hackathon ends: {new Date(team.hackathon_end_time).toLocaleString()}
             </p>
           </div>
-          <div className="invite-box">
-            <span>Invite: {team.invite_code}</span>
-            <button type="button" className="btn btn-secondary" onClick={handleCopyInvite}>
-              {copied ? "Copied!" : "Copy"}
-            </button>
+          <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", flexWrap: "wrap" }}>
+            <CountdownTimer endTime={team.hackathon_end_time} />
+            <div className="invite-box">
+              <span>Invite: {team.invite_code}</span>
+              <button type="button" className="btn btn-secondary" onClick={handleCopyInvite}>
+                {copied ? "Copied!" : "Copy"}
+              </button>
+            </div>
           </div>
         </div>
       </div>
+
+      <TaskBoard
+        teamId={teamId}
+        members={team.members}
+        refreshKey={taskRefreshKey}
+      />
 
       <div className="grid-2">
         <AvailabilityGrid
