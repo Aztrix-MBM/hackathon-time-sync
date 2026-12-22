@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta, timezone
 import os
 import bcrypt
+from dotenv import load_dotenv
 import jwt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -9,7 +10,12 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models.user import User
 
-JWT_SECRET = os.getenv("JWT_SECRET", "dev-secret-change-in-production")
+load_dotenv()
+
+JWT_SECRET = os.getenv("JWT_SECRET")
+if not JWT_SECRET:
+    raise RuntimeError("JWT_SECRET environment variable is not set")
+
 JWT_ALGORITHM = "HS256"
 JWT_EXPIRE_HOURS = 24
 

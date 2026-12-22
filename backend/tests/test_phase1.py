@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BACKEND_DIR))
 os.environ["DATABASE_URL"] = "sqlite:///./test_phase1.db"
+os.environ.setdefault("JWT_SECRET", "test-jwt-secret-key-at-least-32-bytes-long")
 
 from app.database import Base, engine  # noqa: E402
 from app.main import app  # noqa: E402
