@@ -10,7 +10,7 @@ function toApiTime(timeStr) {
   return timeStr.length === 5 ? `${timeStr}:00` : timeStr;
 }
 
-export default function AvailabilityGrid({ teamId, currentUser, onAvailabilityChange }) {
+export default function AvailabilityGrid({ teamId, currentUser, refreshKey, onAvailabilityChange }) {
   const [slots, setSlots] = useState([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -37,7 +37,7 @@ export default function AvailabilityGrid({ teamId, currentUser, onAvailabilityCh
 
   useEffect(() => {
     loadSlots();
-  }, [loadSlots]);
+  }, [loadSlots, refreshKey]);
 
   function resetForm() {
     setEditingSlotId(null);

@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api } from "../api/api";
 import AvailabilityGrid from "../components/AvailabilityGrid";
 import OverlapView from "../components/OverlapView";
+import { useWebSocket } from "../hooks/useWebSocket";
 
 export default function TeamView({ currentUser }) {
   const { teamId } = useParams();
@@ -11,6 +12,14 @@ export default function TeamView({ currentUser }) {
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+
+  const handleWsMessage = useCallback((msg) => {
+    if (msg && msg.type === "availability_updated") {
+      setRefreshKey((k) => k + 1);
+    }
+  }, []);
+
+  const { status: wsStatus } = useWebSocket(teamId, handleWsMessage);
 
   useEffect(() => {
     let active = true;
@@ -77,8 +86,15 @@ export default function TeamView({ currentUser }) {
           }}
         >
           <div>
-            <h1>{team.name}</h1>
-            <p className="muted">
+            <div style={{ display: "flex", alignItems: "center", gap: "0.65rem", flexWrap: "wrap" }}>
+              <h1 style={{ marginBottom: 0 }}>{team.name}</h1>
+              {wsStatus === "connected" ? (
+                <span className="badge badge-success">Live</span>
+              ) : wsStatus === "reconnecting" ? (
+                <span className="badge badge-warning">Reconnecting...</span>
+              ) : null}
+            </div>
+            <p className="muted" style={{ marginTop: "0.35rem" }}>
               Hackathon ends: {new Date(team.hackathon_end_time).toLocaleString()}
             </p>
           </div>
@@ -95,6 +111,7 @@ export default function TeamView({ currentUser }) {
         <AvailabilityGrid
           teamId={teamId}
           currentUser={currentUser}
+          refreshKey={refreshKey}
           onAvailabilityChange={() => setRefreshKey((k) => k + 1)}
         />
         <OverlapView

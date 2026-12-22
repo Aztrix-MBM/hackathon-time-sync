@@ -261,3 +261,8 @@ h1, h2, h3 {
   background-color: var(--success);
   color: #0f172a;
 }
+
+.badge-warning {
+  background-color: #facc15;
+  color: #0f172a;
+}
