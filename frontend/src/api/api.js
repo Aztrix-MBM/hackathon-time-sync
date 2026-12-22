@@ -62,4 +62,29 @@ export const api = {
   getTeam(teamId) {
     return request(`/teams/${teamId}`);
   },
+  getAvailability(teamId, date) {
+    const query = date ? `?date=${encodeURIComponent(date)}` : "";
+    return request(`/teams/${teamId}/availability${query}`);
+  },
+  addAvailability(teamId, payload) {
+    return request(`/teams/${teamId}/availability`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+  updateAvailability(teamId, slotId, payload) {
+    return request(`/teams/${teamId}/availability/${slotId}`, {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    });
+  },
+  deleteAvailability(teamId, slotId) {
+    return request(`/teams/${teamId}/availability/${slotId}`, {
+      method: "DELETE",
+    });
+  },
+  getOverlap(teamId, date) {
+    const query = date ? `?date=${encodeURIComponent(date)}` : "";
+    return request(`/teams/${teamId}/overlap${query}`);
+  },
 };
