@@ -1,5 +1,6 @@
 from collections import defaultdict
 from datetime import date as date_type, time as time_type
+import logging
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
@@ -14,8 +15,25 @@ from app.schemas.availability import (
     OverlapSlot,
 )
 from app.security import get_current_user
+from app.ws.manager import manager
 
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/teams/{team_id}", tags=["availability"])
+
+
+async def _safe_broadcast_availability(team_id: int):
+    """Broadcast availability updates without failing the HTTP response if WS fails."""
+    try:
+        await manager.broadcast(
+            team_id,
+            {"type": "availability_updated", "team_id": team_id},
+        )
+    except Exception as exc:
+        logger.warning(
+            "Availability broadcast failed for team_id=%s (%s)",
+            team_id,
+            type(exc).__name__,
+        )
 
 
 def _require_team_member(team_id: int, user_id: int, db: Session) -> Team:
@@ -166,7 +184,7 @@ def list_availability(
 
 
 @router.post("/availability", response_model=AvailabilityResponse, status_code=status.HTTP_201_CREATED)
-def create_availability(
+async def create_availability(
     team_id: int,
     payload: AvailabilityCreate,
     db: Session = Depends(get_db),
@@ -185,11 +203,13 @@ def create_availability(
     db.add(slot)
     db.commit()
     db.refresh(slot)
+
+    await _safe_broadcast_availability(team_id)
     return _serialize_slot(slot)
 
 
 @router.put("/availability/{slot_id}", response_model=AvailabilityResponse)
-def update_availability(
+async def update_availability(
     team_id: int,
     slot_id: int,
     payload: AvailabilityUpdate,
@@ -231,11 +251,13 @@ def update_availability(
     slot.end_time = new_end
     db.commit()
     db.refresh(slot)
+
+    await _safe_broadcast_availability(team_id)
     return _serialize_slot(slot)
 
 
 @router.delete("/availability/{slot_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_availability(
+async def delete_availability(
     team_id: int,
     slot_id: int,
     db: Session = Depends(get_db),
@@ -263,6 +285,7 @@ def delete_availability(
 
     db.delete(slot)
     db.commit()
+    await _safe_broadcast_availability(team_id)
 
 
 @router.get("/overlap", response_model=list[OverlapSlot])
