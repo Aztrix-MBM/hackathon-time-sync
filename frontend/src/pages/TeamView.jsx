@@ -1,0 +1,104 @@
+import { useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { api } from "../api/api";
+
+export default function TeamView() {
+  const { teamId } = useParams();
+  const [team, setTeam] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    async function fetchTeam() {
+      setLoading(true);
+      setError("");
+      try {
+        const data = await api.getTeam(teamId);
+        if (active) setTeam(data);
+      } catch (err) {
+        if (active) setError(err.message);
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    fetchTeam();
+    return () => {
+      active = false;
+    };
+  }, [teamId]);
+
+  async function handleCopyInvite() {
+    if (!team) return;
+    try {
+      await navigator.clipboard.writeText(team.invite_code);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setError("Could not copy invite code");
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="container">
+        <p className="muted">Loading team...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="container">
+        <div className="error-banner">{error}</div>
+        <Link to="/dashboard">Back to Dashboard</Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container">
+      <p style={{ marginBottom: "0.75rem" }}>
+        <Link to="/dashboard">&larr; Back to Dashboard</Link>
+      </p>
+
+      <div className="card">
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: "1rem",
+          }}
+        >
+          <div>
+            <h1>{team.name}</h1>
+            <p className="muted">
+              Hackathon ends: {new Date(team.hackathon_end_time).toLocaleString()}
+            </p>
+          </div>
+          <div className="invite-box">
+            <span>Invite: {team.invite_code}</span>
+            <button type="button" className="btn btn-secondary" onClick={handleCopyInvite}>
+              {copied ? "Copied!" : "Copy"}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="card">
+        <h2>Team Members ({team.members.length})</h2>
+        <ul style={{ listStyle: "none", display: "grid", gap: "0.5rem" }}>
+          {team.members.map((member) => (
+            <li key={member.id} className="team-item">
+              <span>{member.name}</span>
+              <span className="muted">{member.email}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
