@@ -1,4 +1,10 @@
 from app.schemas.auth import TokenResponse, UserCreate, UserLogin, UserResponse
+from app.schemas.availability import (
+    AvailabilityCreate,
+    AvailabilityResponse,
+    AvailabilityUpdate,
+    OverlapSlot,
+)
 from app.schemas.team import TeamCreate, TeamJoin, TeamMemberResponse, TeamResponse
 
 __all__ = [
@@ -10,4 +16,8 @@ __all__ = [
     "TeamJoin",
     "TeamMemberResponse",
     "TeamResponse",
+    "AvailabilityCreate",
+    "AvailabilityUpdate",
+    "AvailabilityResponse",
+    "OverlapSlot",
 ]
