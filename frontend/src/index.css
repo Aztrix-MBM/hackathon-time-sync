@@ -204,4 +204,60 @@ h1, h2, h3 {
   border-radius: 6px;
   font-family: monospace;
   font-size: 0.95rem;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
+.slot-list {
+  list-style: none;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.slot-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background-color: var(--bg);
+  flex-wrap: wrap;
+}
+
+.overlap-groups {
+  display: grid;
+  gap: 1rem;
+}
+
+.overlap-date-group h3 {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  margin-bottom: 0.5rem;
+}
+
+.overlap-all-free {
+  border-color: var(--success);
+  background-color: rgba(74, 222, 128, 0.12);
+}
+
+.overlap-partial {
+  border-color: var(--border);
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background-color: var(--surface-hover);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.badge-success {
+  background-color: var(--success);
+  color: #0f172a;
 }

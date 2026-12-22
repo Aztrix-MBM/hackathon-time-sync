@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api } from "../api/api";
+import AvailabilityGrid from "../components/AvailabilityGrid";
+import OverlapView from "../components/OverlapView";
 
-export default function TeamView() {
+export default function TeamView({ currentUser }) {
   const { teamId } = useParams();
   const [team, setTeam] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -86,6 +89,19 @@ export default function TeamView() {
             </button>
           </div>
         </div>
+      </div>
+
+      <div className="grid-2">
+        <AvailabilityGrid
+          teamId={teamId}
+          currentUser={currentUser}
+          onAvailabilityChange={() => setRefreshKey((k) => k + 1)}
+        />
+        <OverlapView
+          teamId={teamId}
+          totalMembers={team.members.length}
+          refreshKey={refreshKey}
+        />
       </div>
 
       <div className="card">

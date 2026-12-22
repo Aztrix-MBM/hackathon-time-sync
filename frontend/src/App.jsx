@@ -70,7 +70,7 @@ export default function App() {
           path="/teams/:teamId"
           element={
             <ProtectedRoute user={user} checkingAuth={checkingAuth}>
-              <TeamView />
+              <TeamView currentUser={user} />
             </ProtectedRoute>
           }
         />
