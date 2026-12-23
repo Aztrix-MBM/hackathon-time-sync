@@ -8,12 +8,17 @@ export default function Signup({ onAuthSuccess }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
+    if (password !== confirmPassword) {
+      setError("Passwords do not match");
+      return;
+    }
     setLoading(true);
     try {
       const data = await api.signup({ name, email, password });
@@ -61,6 +66,13 @@ export default function Signup({ onAuthSuccess }) {
             minLength={6}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+          />
+          <PasswordInput
+            id="signup-confirm-password"
+            label="Confirm Password"
+            minLength={6}
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
           />
           <button type="submit" className="btn" disabled={loading} style={{ width: "100%" }}>
             {loading ? "Creating account..." : "Sign Up"}
