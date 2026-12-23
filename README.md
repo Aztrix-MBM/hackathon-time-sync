@@ -2,6 +2,13 @@
 
 A real-time coordination workspace for hackathon and college project teams (2–5 members).
 
+## Live Demo
+- Frontend: https://hackathon-time-sync-web.onrender.com
+- Backend health: https://hackathon-time-sync-api.onrender.com/health
+- Demo video: (coming soon)
+
+Note: Free tier la backend first request ku 30-50 seconds aagalaam (cold start). Adhu normal.
+
 ## Problem
 Hackathon and college project teams lose 20–30 minutes across scattered WhatsApp messages trying to figure out when everyone is free, who is working on which task, and how much time is left before the deadline. **Hackathon Time-Sync** brings availability, overlap calculation, live tasks, and the countdown timer into one place to cut coordination time down to 5 minutes.
 
