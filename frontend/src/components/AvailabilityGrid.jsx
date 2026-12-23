@@ -20,6 +20,8 @@ export default function AvailabilityGrid({ teamId, currentUser, refreshKey, onAv
   const [date, setDate] = useState("");
   const [startTime, setStartTime] = useState("09:00");
   const [endTime, setEndTime] = useState("11:00");
+  const [repeatDays, setRepeatDays] = useState(1);
+  const [weekdaysOnly, setWeekdaysOnly] = useState(false);
   const [editingSlotId, setEditingSlotId] = useState(null);
 
   const loadSlots = useCallback(async () => {
@@ -44,6 +46,8 @@ export default function AvailabilityGrid({ teamId, currentUser, refreshKey, onAv
     setDate("");
     setStartTime("09:00");
     setEndTime("11:00");
+    setRepeatDays(1);
+    setWeekdaysOnly(false);
   }
 
   function handleStartEdit(slot) {
@@ -79,6 +83,15 @@ export default function AvailabilityGrid({ teamId, currentUser, refreshKey, onAv
       if (editingSlotId) {
         const updated = await api.updateAvailability(teamId, editingSlotId, payload);
         setSlots((prev) => prev.map((s) => (s.id === editingSlotId ? updated : s)));
+      } else if (repeatDays > 1) {
+        const createdList = await api.repeatAvailability(teamId, {
+          start_date: date,
+          days: repeatDays,
+          start_time: toApiTime(startTime),
+          end_time: toApiTime(endTime),
+          weekdays_only: weekdaysOnly,
+        });
+        setSlots((prev) => [...prev, ...createdList]);
       } else {
         const created = await api.addAvailability(teamId, payload);
         setSlots((prev) => [...prev, created]);
@@ -155,6 +168,49 @@ export default function AvailabilityGrid({ teamId, currentUser, refreshKey, onAv
             />
           </div>
         </div>
+        {!editingSlotId ? (
+          <div className="form-group">
+            <label htmlFor="avail-repeat">Repeat</label>
+            <select
+              id="avail-repeat"
+              value={repeatDays}
+              onChange={(e) => setRepeatDays(Number(e.target.value))}
+              style={{
+                width: "100%",
+                padding: "0.6rem 0.75rem",
+                borderRadius: "6px",
+                border: "1px solid var(--border)",
+                backgroundColor: "var(--bg)",
+                color: "var(--text)",
+                fontSize: "0.95rem",
+              }}
+            >
+              <option value={1}>Single day (selected date only)</option>
+              <option value={3}>Next 3 days</option>
+              <option value={7}>Next 7 days</option>
+              <option value={14}>Next 14 days</option>
+            </select>
+            {repeatDays > 1 ? (
+              <label
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "0.5rem",
+                  marginTop: "0.6rem",
+                  cursor: "pointer",
+                }}
+              >
+                <input
+                  type="checkbox"
+                  checked={weekdaysOnly}
+                  onChange={(e) => setWeekdaysOnly(e.target.checked)}
+                  style={{ width: "auto" }}
+                />
+                <span>Weekdays only (Mon–Fri)</span>
+              </label>
+            ) : null}
+          </div>
+        ) : null}
         <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
           <button type="submit" className="btn" disabled={submitting}>
             {submitting ? "Saving..." : editingSlotId ? "Save Changes" : "Add Free Slot"}

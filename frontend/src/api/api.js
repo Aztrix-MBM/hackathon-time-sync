@@ -72,6 +72,12 @@ export const api = {
       body: JSON.stringify(payload),
     });
   },
+  repeatAvailability(teamId, payload) {
+    return request(`/teams/${teamId}/availability/repeat`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
   updateAvailability(teamId, slotId, payload) {
     return request(`/teams/${teamId}/availability/${slotId}`, {
       method: "PUT",

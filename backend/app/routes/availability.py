@@ -1,5 +1,5 @@
 from collections import defaultdict
-from datetime import date as date_type, time as time_type
+from datetime import date as date_type, time as time_type, timedelta
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
@@ -9,6 +9,7 @@ from app.models.team import Team, TeamMember
 from app.models.user import User
 from app.schemas.availability import (
     AvailabilityCreate,
+    AvailabilityRepeatCreate,
     AvailabilityResponse,
     AvailabilityUpdate,
     OverlapSlot,
@@ -189,6 +190,60 @@ async def create_availability(
 
     await safe_broadcast(team_id, "availability_updated")
     return _serialize_slot(slot)
+
+
+@router.post("/availability/repeat", response_model=list[AvailabilityResponse], status_code=status.HTTP_201_CREATED)
+async def repeat_availability(
+    team_id: int,
+    payload: AvailabilityRepeatCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Create the same free time slot across multiple consecutive days (skipping duplicates)."""
+    _require_team_member(team_id, current_user.id, db)
+
+    target_dates = []
+    for offset in range(payload.days):
+        day = payload.start_date + timedelta(days=offset)
+        # weekday() >= 5 corresponds to Saturday (5) and Sunday (6)
+        if payload.weekdays_only and day.weekday() >= 5:
+            continue
+        target_dates.append(day)
+
+    existing_dates = {
+        row.date
+        for row in db.query(Availability.date)
+        .filter(
+            Availability.team_id == team_id,
+            Availability.user_id == current_user.id,
+            Availability.date.in_(target_dates),
+            Availability.start_time == payload.start_time,
+            Availability.end_time == payload.end_time,
+        )
+        .all()
+    } if target_dates else set()
+
+    created_slots: list[Availability] = []
+    for day in target_dates:
+        if day in existing_dates:
+            continue
+        slot = Availability(
+            user_id=current_user.id,
+            team_id=team_id,
+            date=day,
+            start_time=payload.start_time,
+            end_time=payload.end_time,
+        )
+        db.add(slot)
+        created_slots.append(slot)
+
+    if created_slots:
+        db.commit()
+        for slot in created_slots:
+            db.refresh(slot)
+        await safe_broadcast(team_id, "availability_updated")
+
+    return [_serialize_slot(slot) for slot in created_slots]
 
 
 @router.put("/availability/{slot_id}", response_model=AvailabilityResponse)
