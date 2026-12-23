@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api } from "../api/api";
+import PasswordInput from "../components/PasswordInput";
 
 export default function Signup({ onAuthSuccess }) {
   const navigate = useNavigate();
@@ -54,17 +55,13 @@ export default function Signup({ onAuthSuccess }) {
               required
             />
           </div>
-          <div className="form-group">
-            <label htmlFor="signup-password">Password (min 6 chars)</label>
-            <input
-              id="signup-password"
-              type="password"
-              minLength={6}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-          </div>
+          <PasswordInput
+            id="signup-password"
+            label="Password (min 6 chars)"
+            minLength={6}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
           <button type="submit" className="btn" disabled={loading} style={{ width: "100%" }}>
             {loading ? "Creating account..." : "Sign Up"}
           </button>

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api } from "../api/api";
+import PasswordInput from "../components/PasswordInput";
 
 export default function Login({ onAuthSuccess }) {
   const navigate = useNavigate();
@@ -43,16 +44,12 @@ export default function Login({ onAuthSuccess }) {
               required
             />
           </div>
-          <div className="form-group">
-            <label htmlFor="login-password">Password</label>
-            <input
-              id="login-password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-          </div>
+          <PasswordInput
+            id="login-password"
+            label="Password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
           <button type="submit" className="btn" disabled={loading} style={{ width: "100%" }}>
             {loading ? "Signing in..." : "Login"}
           </button>

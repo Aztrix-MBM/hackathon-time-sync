@@ -346,3 +346,18 @@ h1, h2, h3 {
   padding: 0.3rem 0.55rem;
   font-size: 0.8rem;
 }
+
+.password-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.password-wrapper input {
+  flex: 1;
+}
+
+.password-toggle {
+  white-space: nowrap;
+  padding: 0.6rem 0.75rem;
+}
