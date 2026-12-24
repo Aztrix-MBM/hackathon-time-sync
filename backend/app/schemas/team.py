@@ -1,5 +1,5 @@
-from datetime import datetime
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from datetime import datetime, timezone
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 
 class TeamCreate(BaseModel):
@@ -33,3 +33,11 @@ class TeamResponse(BaseModel):
     hackathon_end_time: datetime
     invite_code: str
     members: list[TeamMemberResponse] = []
+
+    @field_validator("hackathon_end_time", mode="before")
+    @classmethod
+    def ensure_utc_timezone(cls, value: datetime) -> datetime:
+        # SQLite strips tzinfo on retrieval; re-attach UTC so clients parse it accurately.
+        if isinstance(value, datetime) and value.tzinfo is None:
+            return value.replace(tzinfo=timezone.utc)
+        return value

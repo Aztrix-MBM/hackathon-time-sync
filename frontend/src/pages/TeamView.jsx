@@ -101,7 +101,10 @@ export default function TeamView({ currentUser }) {
               ) : null}
             </div>
             <p className="muted" style={{ marginTop: "0.35rem" }}>
-              Hackathon ends: {new Date(team.hackathon_end_time).toLocaleString()}
+              Hackathon ends (IST):{" "}
+              {new Date(team.hackathon_end_time).toLocaleString("en-US", {
+                timeZone: "Asia/Kolkata",
+              })}
             </p>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", flexWrap: "wrap" }}>

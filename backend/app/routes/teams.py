@@ -1,3 +1,4 @@
+from datetime import timezone
 import secrets
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
@@ -45,9 +46,15 @@ def create_team(
     current_user: User = Depends(get_current_user),
 ):
     """Create a new team and add the creator as its first member."""
+    end_time_utc = payload.hackathon_end_time
+    if end_time_utc.tzinfo is None:
+        end_time_utc = end_time_utc.replace(tzinfo=timezone.utc)
+    else:
+        end_time_utc = end_time_utc.astimezone(timezone.utc)
+
     team = Team(
         name=payload.name.strip(),
-        hackathon_end_time=payload.hackathon_end_time,
+        hackathon_end_time=end_time_utc,
         invite_code=_generate_unique_invite_code(db),
     )
     db.add(team)

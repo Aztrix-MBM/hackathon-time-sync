@@ -152,8 +152,10 @@ export default function Dashboard() {
                     <Link to={`/teams/${team.id}`}>{team.name}</Link>
                   </h3>
                   <p className="muted">
-                    Members: {team.members.length} | Ends:{" "}
-                    {new Date(team.hackathon_end_time).toLocaleString()}
+                    Members: {team.members.length} | Ends (IST):{" "}
+                    {new Date(team.hackathon_end_time).toLocaleString("en-US", {
+                      timeZone: "Asia/Kolkata",
+                    })}
                   </p>
                 </div>
                 <div className="invite-box">
