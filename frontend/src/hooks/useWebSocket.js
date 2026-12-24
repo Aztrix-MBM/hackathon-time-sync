@@ -43,7 +43,10 @@ export function useWebSocket(teamId, onMessage) {
       socket = new WebSocket(wsUrl);
 
       socket.onopen = () => {
-        if (isUnmounted) return;
+        if (isUnmounted) {
+          socket.close();
+          return;
+        }
         retryDelay = INITIAL_RETRY_MS;
         setStatus("connected");
       };
@@ -83,14 +86,16 @@ export function useWebSocket(teamId, onMessage) {
       };
     }
 
-    connect();
+    // Defer initial connect by a tick so React StrictMode double-mount cancels cleanly without a warning.
+    const initTimeout = setTimeout(connect, 0);
 
     return () => {
       isUnmounted = true;
+      clearTimeout(initTimeout);
       if (retryTimeout) {
         clearTimeout(retryTimeout);
       }
-      if (socket) {
+      if (socket && socket.readyState === WebSocket.OPEN) {
         socket.close();
       }
     };
