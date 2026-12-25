@@ -27,7 +27,7 @@ Team coordination time 20-30 min -> 5 min.
 - Mobile app (web only)
 - AI features (core real-time mudinja piragu thaan)
 - Payments
-- Email notifications
+- Email notifications (MVP scope-la illa; Creator-only push alerts via ntfy (v2) add aagirukku)
 
 ## Success Metrics
 - Real-time: oru window la change pannaa, innoru window la 1 second ku mela aagaadhu

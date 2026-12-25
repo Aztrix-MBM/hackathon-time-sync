@@ -74,6 +74,7 @@ You can deploy directly using [render.yaml](render.yaml) (Blueprint) or configur
 - **IST Fixed Time Zone:** All availability dates/times and `hackathon_end_time` countdown calculations use **IST (`+05:30`)**.
 - **Free Tier Cold Start:** Render free-tier services sleep after inactivity (~30–50s cold-start delay on the first request).
 - **Teammate Discovery:** Opt-in users ku skills, available hours, and bio ellaarukkum (logged-in users) theriyum. Email share aagaadhu.
+- **ntfy Push Alerts:** ntfy topic public, random long string use pannanum. Alerts throttled per window.
 - **Manual Test Note:** Server restart → frontend auto-reconnect (`Reconnecting...` → `Live` with exponential backoff `1s` to `30s`).
 
 ## License
