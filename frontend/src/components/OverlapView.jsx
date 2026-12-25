@@ -2,7 +2,32 @@ import { useEffect, useState } from "react";
 import { api } from "../api/api";
 
 function formatTime(timeStr) {
-  return timeStr ? timeStr.slice(0, 5) : "";
+  if (!timeStr) return "";
+  const [hStr, mStr] = timeStr.slice(0, 5).split(":");
+  const h = Number(hStr);
+  const period = h >= 12 ? "PM" : "AM";
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return `${h12}:${mStr} ${period}`;
+}
+
+function getNowIst() {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).formatToParts(new Date());
+  const map = Object.fromEntries(parts.map((p) => [p.type, p.value]));
+  const hour = map.hour === "24" ? "00" : map.hour;
+  return { date: `${map.year}-${map.month}-${map.day}`, time: `${hour}:${map.minute}` };
+}
+
+function isSlotExpired(dateStr, endTimeStr, nowIst) {
+  const endHm = endTimeStr ? endTimeStr.slice(0, 5) : "";
+  return dateStr < nowIst.date || (dateStr === nowIst.date && endHm <= nowIst.time);
 }
 
 function groupByDate(segments) {
@@ -70,6 +95,10 @@ export default function OverlapView({ teamId, teamName, memberEmails, totalMembe
   }, [teamId, refreshKey]);
 
   const dateGroups = groupByDate(segments);
+  const nowIst = getNowIst();
+  const upcomingSuggestions = suggestions.filter(
+    (sug) => !isSlotExpired(sug.date, sug.end_time, nowIst)
+  );
 
   return (
     <div className="card">
@@ -80,7 +109,7 @@ export default function OverlapView({ teamId, teamName, memberEmails, totalMembe
 
       {error ? <div className="error-banner">{error}</div> : null}
 
-      {!loading && suggestions.length > 0 ? (
+      {!loading && upcomingSuggestions.length > 0 ? (
         <div
           style={{
             marginBottom: "1rem",
@@ -92,11 +121,11 @@ export default function OverlapView({ teamId, teamName, memberEmails, totalMembe
         >
           <strong style={{ fontSize: "0.95rem" }}>Smart Meeting Picks</strong>
           <ul className="slot-list" style={{ marginTop: "0.5rem" }}>
-            {suggestions.map((sug, idx) => (
+            {upcomingSuggestions.map((sug, idx) => (
               <li key={`${sug.date}-${sug.start_time}-${idx}`} className="slot-item">
                 <div>
                   <strong>
-                    #{idx + 1} {sug.date} ({sug.start_time} - {sug.end_time})
+                    #{idx + 1} {sug.date} ({formatTime(sug.start_time)} - {formatTime(sug.end_time)})
                   </strong>
                   <div className="muted">{sug.reason}</div>
                 </div>
@@ -129,24 +158,30 @@ export default function OverlapView({ teamId, teamName, memberEmails, totalMembe
             <div key={day} className="overlap-date-group">
               <h3>{day}</h3>
               <ul className="slot-list">
-                {daySegments.map((seg, idx) => (
-                  <li
-                    key={`${day}-${seg.start_time}-${idx}`}
-                    className={`slot-item ${seg.all_free ? "overlap-all-free" : "overlap-partial"}`}
-                  >
-                    <div>
-                      <strong>
-                        {formatTime(seg.start_time)} - {formatTime(seg.end_time)}
-                      </strong>
-                      <div className="muted">{seg.free_member_names.join(", ")}</div>
-                    </div>
-                    <span className={`badge ${seg.all_free ? "badge-success" : ""}`}>
-                      {seg.all_free
-                        ? "All Free!"
-                        : `${seg.free_member_names.length} / ${totalMembers} free`}
-                    </span>
-                  </li>
-                ))}
+                {daySegments.map((seg, idx) => {
+                  const expired = isSlotExpired(day, seg.end_time, nowIst);
+                  return (
+                    <li
+                      key={`${day}-${seg.start_time}-${idx}`}
+                      className={`slot-item ${!expired && seg.all_free ? "overlap-all-free" : "overlap-partial"}`}
+                      style={expired ? { opacity: 0.55 } : undefined}
+                    >
+                      <div>
+                        <strong>
+                          {formatTime(seg.start_time)} - {formatTime(seg.end_time)}
+                        </strong>
+                        <div className="muted">{seg.free_member_names.join(", ")}</div>
+                      </div>
+                      <span className={`badge ${!expired && seg.all_free ? "badge-success" : ""}`}>
+                        {expired
+                          ? "Expired"
+                          : seg.all_free
+                          ? "All Free!"
+                          : `${seg.free_member_names.length} / ${totalMembers} free`}
+                      </span>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           ))}

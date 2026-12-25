@@ -10,6 +10,15 @@ function toApiTime(timeStr) {
   return timeStr.length === 5 ? `${timeStr}:00` : timeStr;
 }
 
+function format12Hour(timeStr) {
+  if (!timeStr) return "";
+  const [hStr, mStr] = timeStr.slice(0, 5).split(":");
+  const h = Number(hStr);
+  const period = h >= 12 ? "PM" : "AM";
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return `${h12}:${mStr} ${period}`;
+}
+
 export default function AvailabilityGrid({ teamId, currentUser, refreshKey, onAvailabilityChange }) {
   const [slots, setSlots] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -237,7 +246,7 @@ export default function AvailabilityGrid({ teamId, currentUser, refreshKey, onAv
                 <div>
                   <strong>{slot.date}</strong>{" "}
                   <span>
-                    {toTimeInputValue(slot.start_time)} - {toTimeInputValue(slot.end_time)}
+                    {format12Hour(slot.start_time)} - {format12Hour(slot.end_time)}
                   </span>
                   <div className="muted">{slot.user_name}</div>
                 </div>
