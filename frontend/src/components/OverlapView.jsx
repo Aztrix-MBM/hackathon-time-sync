@@ -18,6 +18,7 @@ function groupByDate(segments) {
 
 export default function OverlapView({ teamId, totalMembers, refreshKey }) {
   const [segments, setSegments] = useState([]);
+  const [suggestions, setSuggestions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -27,9 +28,13 @@ export default function OverlapView({ teamId, totalMembers, refreshKey }) {
       setLoading(true);
       setError("");
       try {
-        const data = await api.getOverlap(teamId);
+        const [overlapData, suggestionData] = await Promise.all([
+          api.getOverlap(teamId),
+          api.getMeetingSuggestions(teamId),
+        ]);
         if (active) {
-          setSegments(data);
+          setSegments(overlapData);
+          setSuggestions(suggestionData);
         }
       } catch (err) {
         if (active) {
@@ -57,6 +62,35 @@ export default function OverlapView({ teamId, totalMembers, refreshKey }) {
       </p>
 
       {error ? <div className="error-banner">{error}</div> : null}
+
+      {!loading && suggestions.length > 0 ? (
+        <div
+          style={{
+            marginBottom: "1rem",
+            padding: "0.75rem",
+            borderRadius: "8px",
+            border: "1px solid var(--primary)",
+            backgroundColor: "rgba(56, 189, 248, 0.08)",
+          }}
+        >
+          <strong style={{ fontSize: "0.95rem" }}>Smart Meeting Picks</strong>
+          <ul className="slot-list" style={{ marginTop: "0.5rem" }}>
+            {suggestions.map((sug, idx) => (
+              <li key={`${sug.date}-${sug.start_time}-${idx}`} className="slot-item">
+                <div>
+                  <strong>
+                    #{idx + 1} {sug.date} ({sug.start_time} - {sug.end_time})
+                  </strong>
+                  <div className="muted">{sug.reason}</div>
+                </div>
+                <span className={`badge ${sug.all_free ? "badge-success" : ""}`}>
+                  {sug.all_free ? "Best Fit" : `${sug.duration_minutes}m`}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
 
       {loading ? (
         <p className="muted">Calculating overlap...</p>

@@ -1,3 +1,8 @@
+from app.schemas.assistant import (
+    MeetingSuggestion,
+    TaskBreakdownRequest,
+    TaskBreakdownResponse,
+)
 from app.schemas.auth import TokenResponse, UserCreate, UserLogin, UserResponse
 from app.schemas.availability import (
     AvailabilityCreate,
@@ -30,4 +35,7 @@ __all__ = [
     "TaskResponse",
     "ProfileUpdate",
     "ProfileResponse",
+    "MeetingSuggestion",
+    "TaskBreakdownRequest",
+    "TaskBreakdownResponse",
 ]

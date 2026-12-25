@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.database import Base, engine
 from app.models import Availability, Task, Team, TeamMember, User, UserProfile  # noqa: F401
-from app.routes import auth, availability, discover, tasks, teams, ws
+from app.routes import assistant, auth, availability, discover, tasks, teams, ws
 
 load_dotenv()
 
@@ -29,6 +29,7 @@ app.include_router(teams.router)
 app.include_router(availability.router)
 app.include_router(tasks.router)
 app.include_router(discover.router)
+app.include_router(assistant.router)
 app.include_router(ws.router)
 
 

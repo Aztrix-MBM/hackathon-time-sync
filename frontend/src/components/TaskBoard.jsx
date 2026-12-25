@@ -16,6 +16,8 @@ export default function TaskBoard({ teamId, members, refreshKey }) {
 
   const [title, setTitle] = useState("");
   const [assignedTo, setAssignedTo] = useState("");
+  const [goal, setGoal] = useState("");
+  const [breakingDown, setBreakingDown] = useState(false);
 
   const loadTasks = useCallback(async () => {
     setLoading(true);
@@ -81,10 +83,42 @@ export default function TaskBoard({ teamId, members, refreshKey }) {
     }
   }
 
+  async function handleBreakdown(e) {
+    e.preventDefault();
+    if (goal.trim().length < 5) {
+      setError("Please enter a project goal (at least 5 characters).");
+      return;
+    }
+    setError("");
+    setBreakingDown(true);
+    try {
+      await api.breakdownTasks(teamId, goal.trim(), true);
+      setGoal("");
+      await loadTasks();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBreakingDown(false);
+    }
+  }
+
   return (
     <div className="card">
       <h2>Live Task Board</h2>
       {error ? <div className="error-banner">{error}</div> : null}
+
+      <form onSubmit={handleBreakdown} className="task-form" style={{ marginBottom: "0.75rem" }}>
+        <input
+          type="text"
+          value={goal}
+          onChange={(e) => setGoal(e.target.value)}
+          placeholder="AI Task Breakdown: describe your hackathon goal (e.g. Build realtime auth & dashboard)..."
+          aria-label="Hackathon project goal"
+        />
+        <button type="submit" className="btn btn-secondary" disabled={breakingDown}>
+          {breakingDown ? "Generating..." : "Auto-Add Tasks"}
+        </button>
+      </form>
 
       <form onSubmit={handleCreateTask} className="task-form">
         <input

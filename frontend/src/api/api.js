@@ -126,4 +126,13 @@ export const api = {
     const query = skill && skill.trim() ? `?skill=${encodeURIComponent(skill.trim())}` : "";
     return request(`/discover/users${query}`);
   },
+  getMeetingSuggestions(teamId) {
+    return request(`/teams/${teamId}/suggestions/meetings`);
+  },
+  breakdownTasks(teamId, goal, createTasks = true) {
+    return request(`/teams/${teamId}/tasks/breakdown`, {
+      method: "POST",
+      body: JSON.stringify({ goal, create_tasks: createTasks }),
+    });
+  },
 };
