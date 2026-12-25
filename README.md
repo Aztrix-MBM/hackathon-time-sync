@@ -73,6 +73,7 @@ You can deploy directly using [render.yaml](render.yaml) (Blueprint) or configur
 - **JWT in WebSocket Query Param:** Browsers cannot send custom `Authorization` headers on native `WebSocket` connections, so JWT is passed via `/ws/team/{team_id}?token=JWT`; short-lived tokens are recommended in production.
 - **IST Fixed Time Zone:** All availability dates/times and `hackathon_end_time` countdown calculations use **IST (`+05:30`)**.
 - **Free Tier Cold Start:** Render free-tier services sleep after inactivity (~30–50s cold-start delay on the first request).
+- **Teammate Discovery:** Opt-in users ku skills, available hours, and bio ellaarukkum (logged-in users) theriyum. Email share aagaadhu.
 - **Manual Test Note:** Server restart → frontend auto-reconnect (`Reconnecting...` → `Live` with exponential backoff `1s` to `30s`).
 
 ## License
