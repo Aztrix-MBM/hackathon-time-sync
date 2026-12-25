@@ -1,5 +1,7 @@
 import logging
+import os
 import re
+import time
 from fastapi import APIRouter, Depends, HTTPException, status
 import httpx
 from sqlalchemy.orm import Session
@@ -15,6 +17,9 @@ from app.ws.manager import manager
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/teams/{team_id}/alerts", tags=["alerts"])
+
+ALERT_THROTTLE_SECONDS = 600
+_last_sent_at: dict[tuple[int, str], float] = {}
 
 
 def _sanitize_ntfy_topic(raw: str) -> str:
@@ -68,12 +73,19 @@ async def notify_creator_if_all_free(team_id: int, db: Session):
         if signature == config.last_notified_signature:
             return
 
+        now = time.monotonic()
+        throttle_key = (team_id, signature)
+        last_ts = _last_sent_at.get(throttle_key)
+        if last_ts is not None and (now - last_ts) < ALERT_THROTTLE_SECONDS:
+            return
+
         first = all_free_slots[0]
         message = (
             f"Everyone in {team.name} is free on {first.date.isoformat()} "
             f"({first.start_time.strftime('%H:%M')} - {first.end_time.strftime('%H:%M')} IST) - Let's crack it!"
         )
         config.last_notified_signature = signature
+        _last_sent_at[throttle_key] = now
         db.commit()
 
         # Broadcast in-app alert targeted to creator_id
@@ -90,9 +102,10 @@ async def notify_creator_if_all_free(team_id: int, db: Session):
         except Exception:
             pass
 
-        if config.ntfy_topic:
+        topic = config.ntfy_topic or os.getenv("NTFY_TOPIC", "").strip()
+        if topic:
             await send_ntfy_push(
-                config.ntfy_topic,
+                topic,
                 f"{team.name}: Everyone is Free!",
                 message,
             )

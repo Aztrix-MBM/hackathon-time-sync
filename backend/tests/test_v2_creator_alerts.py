@@ -18,6 +18,7 @@ from app.routes import alerts as alerts_route  # noqa: E402
 @pytest.fixture(autouse=True)
 def reset_database():
     """Create a fresh database schema before each test."""
+    alerts_route._last_sent_at.clear()
     Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
     yield
