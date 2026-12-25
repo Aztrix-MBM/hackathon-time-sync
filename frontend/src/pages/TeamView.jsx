@@ -16,14 +16,30 @@ export default function TeamView({ currentUser }) {
   const [refreshKey, setRefreshKey] = useState(0);
   const [taskRefreshKey, setTaskRefreshKey] = useState(0);
 
-  const handleWsMessage = useCallback((msg) => {
-    if (!msg) return;
-    if (msg.type === "availability_updated") {
-      setRefreshKey((k) => k + 1);
-    } else if (msg.type === "task_updated") {
-      setTaskRefreshKey((k) => k + 1);
-    }
-  }, []);
+  const [isCreator, setIsCreator] = useState(false);
+  const [ntfyTopic, setNtfyTopic] = useState("");
+  const [savingAlert, setSavingAlert] = useState(false);
+  const [testingAlert, setTestingAlert] = useState(false);
+  const [alertFeedback, setAlertFeedback] = useState("");
+  const [allFreeBanner, setAllFreeBanner] = useState("");
+
+  const handleWsMessage = useCallback(
+    (msg) => {
+      if (!msg) return;
+      if (msg.type === "availability_updated") {
+        setRefreshKey((k) => k + 1);
+      } else if (msg.type === "task_updated") {
+        setTaskRefreshKey((k) => k + 1);
+      } else if (
+        msg.type === "all_free_alert" &&
+        currentUser &&
+        msg.creator_id === currentUser.id
+      ) {
+        setAllFreeBanner(msg.message);
+      }
+    },
+    [currentUser]
+  );
 
   const { status: wsStatus } = useWebSocket(teamId, handleWsMessage);
 
@@ -33,8 +49,15 @@ export default function TeamView({ currentUser }) {
       setLoading(true);
       setError("");
       try {
-        const data = await api.getTeam(teamId);
-        if (active) setTeam(data);
+        const [data, alertData] = await Promise.all([
+          api.getTeam(teamId),
+          api.getTeamAlerts(teamId).catch(() => ({ is_creator: false, ntfy_topic: "" })),
+        ]);
+        if (active) {
+          setTeam(data);
+          setIsCreator(Boolean(alertData.is_creator));
+          setNtfyTopic(alertData.ntfy_topic || "");
+        }
       } catch (err) {
         if (active) setError(err.message);
       } finally {
@@ -55,6 +78,36 @@ export default function TeamView({ currentUser }) {
       setTimeout(() => setCopied(false), 2000);
     } catch {
       setError("Could not copy invite code");
+    }
+  }
+
+  async function handleSaveAlert(e) {
+    e.preventDefault();
+    setError("");
+    setAlertFeedback("");
+    setSavingAlert(true);
+    try {
+      const res = await api.updateTeamAlerts(teamId, ntfyTopic);
+      setNtfyTopic(res.ntfy_topic);
+      setAlertFeedback("Phone alert topic saved!");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSavingAlert(false);
+    }
+  }
+
+  async function handleTestAlert() {
+    setError("");
+    setAlertFeedback("");
+    setTestingAlert(true);
+    try {
+      await api.testTeamAlert(teamId);
+      setAlertFeedback("Test message sent to your phone!");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setTestingAlert(false);
     }
   }
 
@@ -80,6 +133,15 @@ export default function TeamView({ currentUser }) {
       <p style={{ marginBottom: "0.75rem" }}>
         <Link to="/dashboard">&larr; Back to Dashboard</Link>
       </p>
+
+      {allFreeBanner ? (
+        <div className="success-banner" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.75rem" }}>
+          <span>{allFreeBanner}</span>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={() => setAllFreeBanner("")}>
+            Dismiss
+          </button>
+        </div>
+      ) : null}
 
       <div className="card">
         <div
@@ -150,6 +212,36 @@ export default function TeamView({ currentUser }) {
           ))}
         </ul>
       </div>
+
+      {isCreator ? (
+        <div className="card">
+          <h2>Creator Phone Alerts (ntfy)</h2>
+          <p className="muted" style={{ marginBottom: "0.85rem" }}>
+            Install the free <strong>ntfy</strong> app on Android/iOS, subscribe to your private topic, and save it here to get a phone push only for you whenever everyone is free.
+          </p>
+          {alertFeedback ? <div className="success-banner">{alertFeedback}</div> : null}
+          <form onSubmit={handleSaveAlert} className="task-form" style={{ marginBottom: 0 }}>
+            <input
+              type="text"
+              value={ntfyTopic}
+              onChange={(e) => setNtfyTopic(e.target.value)}
+              placeholder="e.g. aztrix-sync-9876"
+              aria-label="ntfy topic name"
+            />
+            <button type="submit" className="btn" disabled={savingAlert}>
+              {savingAlert ? "Saving..." : "Save Topic"}
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              disabled={testingAlert || !ntfyTopic.trim()}
+              onClick={handleTestAlert}
+            >
+              {testingAlert ? "Sending..." : "Send Test"}
+            </button>
+          </form>
+        </div>
+      ) : null}
     </div>
   );
 }

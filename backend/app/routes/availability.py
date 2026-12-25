@@ -189,6 +189,8 @@ async def create_availability(
     db.refresh(slot)
 
     await safe_broadcast(team_id, "availability_updated")
+    from app.routes.alerts import notify_creator_if_all_free
+    await notify_creator_if_all_free(team_id, db)
     return _serialize_slot(slot)
 
 
@@ -242,6 +244,8 @@ async def repeat_availability(
         for slot in created_slots:
             db.refresh(slot)
         await safe_broadcast(team_id, "availability_updated")
+        from app.routes.alerts import notify_creator_if_all_free
+        await notify_creator_if_all_free(team_id, db)
 
     return [_serialize_slot(slot) for slot in created_slots]
 
@@ -291,6 +295,8 @@ async def update_availability(
     db.refresh(slot)
 
     await safe_broadcast(team_id, "availability_updated")
+    from app.routes.alerts import notify_creator_if_all_free
+    await notify_creator_if_all_free(team_id, db)
     return _serialize_slot(slot)
 
 

@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.models.alert import TeamAlertConfig
 from app.models.team import Team, TeamMember
 from app.models.user import User
 from app.schemas.team import TeamCreate, TeamJoin, TeamMemberResponse, TeamResponse
@@ -62,6 +63,7 @@ def create_team(
 
     membership = TeamMember(team_id=team.id, user_id=current_user.id)
     db.add(membership)
+    db.add(TeamAlertConfig(team_id=team.id, creator_id=current_user.id))
     db.commit()
     db.refresh(team)
 

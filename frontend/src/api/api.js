@@ -135,4 +135,18 @@ export const api = {
       body: JSON.stringify({ goal, create_tasks: createTasks }),
     });
   },
+  getTeamAlerts(teamId) {
+    return request(`/teams/${teamId}/alerts`);
+  },
+  updateTeamAlerts(teamId, ntfyTopic) {
+    return request(`/teams/${teamId}/alerts`, {
+      method: "PUT",
+      body: JSON.stringify({ ntfy_topic: ntfyTopic }),
+    });
+  },
+  testTeamAlert(teamId) {
+    return request(`/teams/${teamId}/alerts/test`, {
+      method: "POST",
+    });
+  },
 };

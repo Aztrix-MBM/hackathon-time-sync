@@ -1,3 +1,4 @@
+from app.schemas.alert import AlertConfigResponse, AlertConfigUpdate
 from app.schemas.assistant import (
     MeetingSuggestion,
     TaskBreakdownRequest,
@@ -38,4 +39,6 @@ __all__ = [
     "MeetingSuggestion",
     "TaskBreakdownRequest",
     "TaskBreakdownResponse",
+    "AlertConfigUpdate",
+    "AlertConfigResponse",
 ]
