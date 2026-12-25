@@ -196,6 +196,7 @@ export default function TeamView({ currentUser }) {
         />
         <OverlapView
           teamId={teamId}
+          teamName={team.name}
           totalMembers={team.members.length}
           refreshKey={refreshKey}
         />

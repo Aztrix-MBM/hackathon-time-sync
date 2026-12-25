@@ -16,7 +16,21 @@ function groupByDate(segments) {
   return Object.entries(grouped);
 }
 
-export default function OverlapView({ teamId, totalMembers, refreshKey }) {
+function buildGoogleCalendarUrl(teamName, sug) {
+  const compactDate = sug.date.replace(/-/g, "");
+  const start = sug.start_time.replace(/:/g, "");
+  const end = sug.end_time.replace(/:/g, "");
+  const params = new URLSearchParams({
+    action: "TEMPLATE",
+    text: `${teamName || "Hackathon Team"} Sync`,
+    dates: `${compactDate}T${start}00/${compactDate}T${end}00`,
+    ctz: "Asia/Kolkata",
+    details: `Scheduled via Hackathon Time-Sync (${sug.reason})`,
+  });
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+}
+
+export default function OverlapView({ teamId, teamName, totalMembers, refreshKey }) {
   const [segments, setSegments] = useState([]);
   const [suggestions, setSuggestions] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -83,9 +97,19 @@ export default function OverlapView({ teamId, totalMembers, refreshKey }) {
                   </strong>
                   <div className="muted">{sug.reason}</div>
                 </div>
-                <span className={`badge ${sug.all_free ? "badge-success" : ""}`}>
-                  {sug.all_free ? "Best Fit" : `${sug.duration_minutes}m`}
-                </span>
+                <div style={{ display: "flex", alignItems: "center", gap: "0.45rem", flexWrap: "wrap" }}>
+                  <span className={`badge ${sug.all_free ? "badge-success" : ""}`}>
+                    {sug.all_free ? "Best Fit" : `${sug.duration_minutes}m`}
+                  </span>
+                  <a
+                    href={buildGoogleCalendarUrl(teamName, sug)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-secondary btn-sm"
+                  >
+                    Schedule Meet
+                  </a>
+                </div>
               </li>
             ))}
           </ul>
