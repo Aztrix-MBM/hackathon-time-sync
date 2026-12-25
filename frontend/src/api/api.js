@@ -113,4 +113,17 @@ export const api = {
       method: "DELETE",
     });
   },
+  getMyProfile() {
+    return request("/profile/me");
+  },
+  updateMyProfile(payload) {
+    return request("/profile/me", {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    });
+  },
+  discoverUsers(skill) {
+    const query = skill && skill.trim() ? `?skill=${encodeURIComponent(skill.trim())}` : "";
+    return request(`/discover/users${query}`);
+  },
 };

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api/api";
+import DiscoverTeammates from "../components/DiscoverTeammates";
 
 export default function Dashboard() {
   const [teams, setTeams] = useState([]);
@@ -173,6 +174,8 @@ export default function Dashboard() {
           </div>
         )}
       </div>
+
+      <DiscoverTeammates />
     </div>
   );
 }
