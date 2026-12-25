@@ -16,7 +16,7 @@ function groupByDate(segments) {
   return Object.entries(grouped);
 }
 
-function buildGoogleCalendarUrl(teamName, sug) {
+function buildGoogleCalendarUrl(teamName, memberEmails, sug) {
   const compactDate = sug.date.replace(/-/g, "");
   const start = sug.start_time.replace(/:/g, "");
   const end = sug.end_time.replace(/:/g, "");
@@ -27,10 +27,13 @@ function buildGoogleCalendarUrl(teamName, sug) {
     ctz: "Asia/Kolkata",
     details: `Scheduled via Hackathon Time-Sync (${sug.reason})`,
   });
+  if (memberEmails && memberEmails.length > 0) {
+    params.set("add", memberEmails.join(","));
+  }
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }
 
-export default function OverlapView({ teamId, teamName, totalMembers, refreshKey }) {
+export default function OverlapView({ teamId, teamName, memberEmails, totalMembers, refreshKey }) {
   const [segments, setSegments] = useState([]);
   const [suggestions, setSuggestions] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -102,7 +105,7 @@ export default function OverlapView({ teamId, teamName, totalMembers, refreshKey
                     {sug.all_free ? "Best Fit" : `${sug.duration_minutes}m`}
                   </span>
                   <a
-                    href={buildGoogleCalendarUrl(teamName, sug)}
+                    href={buildGoogleCalendarUrl(teamName, memberEmails, sug)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="btn btn-secondary btn-sm"
