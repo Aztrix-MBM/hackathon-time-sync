@@ -367,7 +367,6 @@ h1, h2, h3 {
   height: 34px;
   border-radius: 8px;
   object-fit: cover;
-  border: 1px solid var(--border);
 }
 
 .auth-logo-wrap {
@@ -377,9 +376,8 @@ h1, h2, h3 {
 }
 
 .auth-logo {
-  width: 76px;
-  height: 76px;
-  border-radius: 14px;
+  width: 84px;
+  height: 84px;
+  border-radius: 12px;
   object-fit: cover;
-  border: 1px solid var(--primary);
 }
