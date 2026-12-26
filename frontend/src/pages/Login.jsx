@@ -28,6 +28,9 @@ export default function Login({ onAuthSuccess }) {
   return (
     <div className="auth-wrapper">
       <div className="card">
+        <div className="auth-logo-wrap">
+          <img src="/logo.jpg" alt="Hackathon Time-Sync logo" className="auth-logo" />
+        </div>
         <h1>Login</h1>
         <p className="muted" style={{ marginBottom: "1rem" }}>
           Sign in to sync with your hackathon team.
